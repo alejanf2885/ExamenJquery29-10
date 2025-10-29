@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="js/jquery-3.7.1.js"></script>
+  </head>
+  <body class="bg-gray-50 text-gray-800">
+    <header class="bg-white shadow">
+      <div
+        class="container mx-auto flex items-center justify-content-start py-4 px-6"
+      >
+        <img
+          class="w-24 h-24"
+          src="https://png.pngtree.com/png-vector/20221017/ourmid/pngtree-movie-logo-ilustration-vector-video-coil-blank-vector-png-image_39777732.png"
+          alt=""
+        />
+
+        <nav class="flex items-center gap-4 mx-3">
+          <a
+            href="index.html"
+            class="text-gray-700 hover:text-gray-900 font-medium"
+            >Home</a
+          >
+          <a
+            href="nuevoPersonaje.html"
+            class="text-gray-700 hover:text-gray-900 bg font-medium"
+            >Nuevo Personaje</a
+          >
+          <a
+            href="modificarPersonaje.html"
+            class="text-gray-700 hover:text-gray-900 font-medium"
+            >Modificar Personaje</a
+          >
+          <select
+            name="series"
+            id="series"
+            class="border border-gray-300 rounded px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed"
+          >
+            <option value="" selected disabled>Series</option>
+          </select>
+        </nav>
+      </div>
+    </header>
+    <main class="container mx-auto py-10 px-6">
+      <h1 class="text-center font-bold text-4xl">Modificar Personaje</h1>
+
+      <div class="max-w-md mx-auto bg-white shadow-lg rounded-lg p-6 space-y-4">
+        <div class="flex flex-col space-y-2">
+          <label for="personajesForm" class="text-sm font-medium text-gray-700"
+            >Personajes</label
+          >
+          <select
+            id="personajesForm"
+            class="border border-gray-300 rounded-md px-4 py-2 bg-gray-50 text-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200"
+          >
+            <option value="" selected disabled>Selecciona un personaje</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col space-y-2">
+          <label for="seriesForm" class="text-sm font-medium text-gray-700"
+            >Serie</label
+          >
+          <select
+            id="seriesForm"
+            class="border border-gray-300 rounded-md px-4 py-2 bg-gray-50 text-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200"
+          >
+            <option value="" selected disabled>Selecciona una serie</option>
+          </select>
+        </div>
+
+        <button
+          id="bttn-modficiar"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-md transition duration-200"
+        >
+          Modificar Personaje
+        </button>
+      </div>
+    </main>
+    <footer class="bg-white shadow mt-10">
+      <div class="container mx-auto py-4 px-6 text-center text-gray-500">
+        &copy; Series Alejandro Navarro
+      </div>
+    </footer>
+  </body>
+
+  <script>
+    const url = "https://apiseriespersonajes2024.azurewebsites.net/";
+
+    $(document).ready(function () {
+      loadSeries();
+      loeadPersonajes();
+
+      $("#series").change(function () {
+        let idSerie = $(this).val();
+
+        if (idSerie) {
+          window.location.href = "series.html?id=" + idSerie;
+        }
+      });
+
+      $("#bttn-modficiar").click(function () {
+        modificarPersonaje();
+      });
+    });
+
+    function loadSeries() {
+      let request = "api/Series";
+
+      $.ajax({
+        url: url + request,
+        method: "GET",
+        dataType: "json",
+        success: function (data) {
+          crearSeries(data);
+        },
+      });
+    }
+
+    function loeadPersonajes() {
+      console.log("a");
+      let request = "api/Personajes";
+
+      $.ajax({
+        url: url + request,
+        method: "GET",
+        dataType: "json",
+        success: function (data) {
+          crearPersonajes(data);
+        },
+      });
+    }
+
+    function crearSeries(series) {
+      $("#series").empty();
+      $("#seriesForm").empty();
+
+      $.each(series, function (i, series) {
+        let nombre = series.nombre;
+        let id = series.idSerie;
+
+        let $option = $("<option>", { text: nombre, value: id });
+        let $optionForm = $("<option>", { text: nombre, value: id });
+
+        $("#series").append($option);
+        $("#seriesForm").append($optionForm);
+      });
+    }
+
+    function crearPersonajes(personajes) {
+      $("#personajesForm").empty();
+
+      $.each(personajes, function (i, personaje) {
+        let nombre = personaje.nombre;
+        let id = personaje.idPersonaje;
+
+        let $option = $("<option>", { text: nombre, value: id });
+        let $optionForm = $("<option>", { text: nombre, value: id });
+
+        $("#personajesForm").append($option);
+      });
+    }
+
+    function modificarPersonaje() {
+      let idPersonaje = $("#personajesForm").val();
+      let idSerie = $("#seriesForm").val();
+
+      let request = "api/Personajes/" + idPersonaje + "/" + idSerie;
+
+      $.ajax({
+        url: url + request,
+        method: "PUT",
+        contentType: "application/json",
+        success: function () {
+          window.location.href = "series.html?id=" + idSerie;
+        },
+      });
+    }
+  </script>
+</html>

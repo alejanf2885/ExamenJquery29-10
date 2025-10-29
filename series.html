@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="js/jquery-3.7.1.js"></script>
+  </head>
+  <body class="bg-gray-50 text-gray-800">
+    <header class="bg-white shadow">
+      <div
+        class="container mx-auto flex items-center justify-content-start py-4 px-6"
+      >
+        <img
+          class="w-24 h-24"
+          src="https://png.pngtree.com/png-vector/20221017/ourmid/pngtree-movie-logo-ilustration-vector-video-coil-blank-vector-png-image_39777732.png"
+          alt=""
+        />
+
+        <nav class="flex items-center gap-4 mx-3">
+          <a
+            href="index.html"
+            class="text-gray-700 hover:text-gray-900 font-medium"
+            >Home</a
+          >
+          <a
+            href="nuevoPersonaje.html"
+            class="text-gray-700 hover:text-gray-900 bg font-medium"
+            >Nuevo Personaje</a
+          >
+          <a
+            href="modificarPersonaje.html"
+            class="text-gray-700 hover:text-gray-900 font-medium"
+            >Modificar Personaje</a
+          >
+          <select
+            name="series"
+            id="series"
+            class="border border-gray-300 rounded px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed"
+          >
+            <option value="" selected disabled>Series</option>
+          </select>
+        </nav>
+      </div>
+    </header>
+    <main class="container mx-auto py-10 px-6">
+      <h1 class="text-center font-bold text-4xl">Serie</h1>
+
+      <div class="" id="card"></div>
+    </main>
+    <footer class="bg-white shadow mt-10">
+      <div class="container mx-auto py-4 px-6 text-center text-gray-500">
+        &copy; Series Alejandro Navarro
+      </div>
+    </footer>
+  </body>
+
+  <script>
+    const url = "https://apiseriespersonajes2024.azurewebsites.net/";
+
+    $(document).ready(function () {
+      loadSeries();
+
+      $("#series").change(function () {
+        let idSerie = $(this).val();
+
+        if (idSerie) {
+          window.location.href = "series.html?id=" + idSerie;
+        }
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const idSerie = params.get("id");
+      if (idSerie) {
+        console.log(idSerie);
+        searchSerie(idSerie);
+      }
+    });
+
+    function loadSeries() {
+      let request = "api/Series";
+
+      $.ajax({
+        url: url + request,
+        method: "GET",
+        dataType: "json",
+        success: function (data) {
+          crearSeries(data);
+        },
+      });
+    }
+
+    function crearSeries(series) {
+      $("#series").empty();
+
+      $.each(series, function (i, series) {
+        let nombre = series.nombre;
+        let id = series.idSerie;
+
+        let $option = $("<option>", { text: nombre, value: id });
+
+        $("#series").append($option);
+      });
+    }
+
+    function searchSerie(id) {
+      let request = "api/Series/" + id;
+
+      $.ajax({
+        url: url + request,
+        method: "GET",
+        dataType: "json",
+        success: function (data) {
+          crearCardSerie(data);
+          console.log(data);
+        },
+      });
+    }
+
+    function crearCardSerie(serie) {
+      $("#card").empty();
+
+      let $div = $("<div>").addClass(
+        "max-w-sm mx-auto bg-white rounded-xl shadow-md overflow-hidden mt-8 transition-transform transform hover:scale-105 hover:shadow-2xl duration-300"
+      );
+
+      let $img = $("<img>")
+        .attr("src", serie.imagen)
+        .addClass("w-full h-64 object-cover");
+
+      let $contenido = $("<div>").addClass("p-5 text-center");
+
+      let $nombre = $("<h2>", {
+        text: serie.nombre,
+      }).addClass("text-2xl font-semibold text-gray-800 mb-2");
+
+      let $año = $("<p>", {
+        text: `Año: ${serie.año}`,
+      }).addClass("text-gray-600 mb-1");
+
+      let $puntuacion = $("<p>", {
+        text: `⭐ Puntuación: ${serie.puntuacion}`,
+      }).addClass("text-yellow-600 font-medium");
+
+      let $verPersonajes = $("<a>", {
+        text: "Ver personajes",
+        href: "personajes.html?id=" + serie.idSerie,
+      }).addClass(
+        "inline-block bg-green-600 text-white px-4 py-2 my-5 rounded-lg hover:bg-green-700 transition-colors duration-300"
+      );
+
+      $contenido.append($nombre, $año, $puntuacion, $verPersonajes);
+      $div.append($img, $contenido);
+
+      $("#card").append($div);
+    }
+  </script>
+</html>
